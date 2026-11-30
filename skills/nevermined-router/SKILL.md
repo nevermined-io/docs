@@ -16,7 +16,7 @@ metadata:
       - name: NVM_API_KEY
         required: true
         description: >-
-          Nevermined API key, the whole string: live:... on production, sandbox:... on the
+          Nevermined API key, the whole string: live:... on Live, sandbox:... on the
           sandbox. A human creates it at https://nevermined.app under API Keys.
 ---
 
