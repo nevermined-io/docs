@@ -27,7 +27,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 - [`BCK.BRAINTREE`](#bck-braintree) — 22 codes
 - [`BCK.BUDGETS`](#bck-budgets) — 6 codes
 - [`BCK.CARD_PAYMENT`](#bck-card_payment) — 23 codes
-- [`BCK.CATALOG`](#bck-catalog) — 51 codes
+- [`BCK.CATALOG`](#bck-catalog) — 56 codes
 - [`BCK.COMMON`](#bck-common) — 35 codes
 - [`BCK.CREDITS`](#bck-credits) — 17 codes
 - [`BCK.CREDIT_RESCALE`](#bck-credit_rescale) — 8 codes
@@ -35,7 +35,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 - [`BCK.DELEGATION`](#bck-delegation) — 12 codes
 - [`BCK.ENTITLEMENTS`](#bck-entitlements) — 5 codes
 - [`BCK.FEATURE_ACCESS`](#bck-feature_access) — 3 codes
-- [`BCK.GROUPS`](#bck-groups) — 12 codes
+- [`BCK.GROUPS`](#bck-groups) — 22 codes
 - [`BCK.GUEST`](#bck-guest) — 2 codes
 - [`BCK.INVITATIONS`](#bck-invitations) — 9 codes
 - [`BCK.LEGAL_DOCS`](#bck-legal_docs) — 6 codes
@@ -56,7 +56,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 - [`BCK.POINT`](#bck-point) — 19 codes
 - [`BCK.PROTOCOL`](#bck-protocol) — 62 codes
 - [`BCK.PURCHASES`](#bck-purchases) — 5 codes
-- [`BCK.ROUTER`](#bck-router) — 62 codes
+- [`BCK.ROUTER`](#bck-router) — 63 codes
 - [`BCK.STRIPE`](#bck-stripe) — 42 codes
 - [`BCK.STRIPE.CONNECT`](#bck-stripe-connect) — 12 codes
 - [`BCK.SUBSCRIPTION_ACCESS`](#bck-subscription_access) — 2 codes
@@ -69,7 +69,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 - [`BCK.SUBSCRIPTION_STRIPE`](#bck-subscription_stripe) — 6 codes
 - [`BCK.SUBSCRIPTION_TARIFF`](#bck-subscription_tariff) — 12 codes
 - [`BCK.SUBSCRIPTION_TREASURY`](#bck-subscription_treasury) — 16 codes
-- [`BCK.TXS`](#bck-txs) — 16 codes
+- [`BCK.TXS`](#bck-txs) — 17 codes
 - [`BCK.USER_PROFILE`](#bck-user_profile) — 7 codes
 - [`BCK.VERSION`](#bck-version) — 2 codes
 - [`BCK.VGS`](#bck-vgs) — 11 codes
@@ -264,7 +264,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 | <a id="bck-catalog-0001"></a>`BCK.CATALOG.0001` | 404 | business | ❌ | Agent service not found | No listed catalog service matches that slug. Slugs are case-sensitive; unlisted services are not exposed. |
 | <a id="bck-catalog-0002"></a>`BCK.CATALOG.0002` | 500 | internal | ✅ | Failed to read the agent services catalog | Transient server-side error reading the catalog (list, detail, categories, or the claim-flow by-slug summary); safe to retry. Query inputs are validated upstream, so this is not a bad-request issue. |
 | <a id="bck-catalog-0003"></a>`BCK.CATALOG.0003` | 400 | validation | ❌ | Invalid catalog filter | The `protocol` filter must be one of: x402, mpp, rest, a2a, other. |
-| <a id="bck-catalog-0004"></a>`BCK.CATALOG.0004` | 404 | business | ❌ | Agent not found | No agent with that DID belongs to your organization. You can only publish agents your organization owns. |
+| <a id="bck-catalog-0004"></a>`BCK.CATALOG.0004` | 404 | business | ❌ | Agent not found | No agent with that DID belongs to you or your organization. You can only publish agents you or your organization owns. |
 | <a id="bck-catalog-0006"></a>`BCK.CATALOG.0006` | 409 | business | ❌ | Agent is already listed in the catalog | This agent already has a catalog listing. Edit or remove the existing listing instead of publishing it again. |
 | <a id="bck-catalog-0007"></a>`BCK.CATALOG.0007` | 404 | business | ❌ | Catalog listing not found | No catalog listing with that id belongs to your organization. |
 | <a id="bck-catalog-0008"></a>`BCK.CATALOG.0008` | 500 | internal | ✅ | Failed to write the catalog listing | Transient server-side error creating or updating the listing; safe to retry. |
@@ -312,6 +312,11 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 | <a id="bck-catalog-0053"></a>`BCK.CATALOG.0053` | 409 | business | ❌ | This deployment sells no partner services | Partner listings are synced only where PARTNER_EDGE_BASE_URL is set and DEPLOYMENT_NAME-ENVIRONMENT names a partner deployment (production-live, staging-live, staging-sandbox). params.reason says which is missing: edge_unset or not_partner_deployment. |
 | <a id="bck-catalog-0054"></a>`BCK.CATALOG.0054` | 500 | internal | ❌ | A partner file cannot be synced | The partner file named by params.slug is unusable (params.reason: invalid_category, a category the catalog does not know). Nothing was written. Retrying does not help: fix the partner file in libs/partners and release it. |
 | <a id="bck-catalog-0055"></a>`BCK.CATALOG.0055` | 500 | internal | ✅ | Failed to sync the partner listings | Reading or writing the catalog failed, or a listing was claimed, held, unlisted or removed while the sync ran. Nothing was written. Retry; the sync is idempotent. |
+| <a id="bck-catalog-0056"></a>`BCK.CATALOG.0056` | 403 | business | ❌ | Active membership of the selling organization is required | Select a selling organization you are an active member of, or use Personal. |
+| <a id="bck-catalog-0057"></a>`BCK.CATALOG.0057` | 500 | internal | ✅ | Catalog traffic read failed | Retry the seller traffic read. If it persists, contact support. |
+| <a id="bck-catalog-0058"></a>`BCK.CATALOG.0058` | 400 | validation | ❌ | Invalid catalog traffic period | Use a from date no later than to, with a maximum span of 366 days. |
+| <a id="bck-catalog-0059"></a>`BCK.CATALOG.0059` | 500 | internal | ✅ | Listing eligibility read failed | Retry the listing eligibility read. If it persists, contact support. |
+| <a id="bck-catalog-0060"></a>`BCK.CATALOG.0060` | 409 | business | ✅ | Catalog owner publication lock timed out | Another publication for this owner is still finishing. Retry the publication after it completes. |
 
 ## <span id="bck-common"></span>`BCK.COMMON`
 
@@ -458,7 +463,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 | <a id="bck-groups-0001"></a>`BCK.GROUPS.0001` | 403 | business | ❌ | Organization groups are not available for this organization tier | Groups require a Premium or Enterprise organization. Upgrade the organization tier to create and manage groups. |
 | <a id="bck-groups-0002"></a>`BCK.GROUPS.0002` | 404 | business | ❌ | Group not found | The groupId does not exist in this organization, or has been deactivated. List groups to get valid ids. |
 | <a id="bck-groups-0003"></a>`BCK.GROUPS.0003` | 422 | business | ❌ | Groups cap reached: cannot create more groups for this organization | The active-group cap for this tier has been reached. Deactivate an unused group or upgrade the tier to create more. |
-| <a id="bck-groups-0004"></a>`BCK.GROUPS.0004` | 409 | business | ❌ | Member already belongs to an active group | A member can belong to at most one active group. Remove the member from their current group before adding them to another. |
+| <a id="bck-groups-0004"></a>`BCK.GROUPS.0004` | 409 | business | ❌ | Team membership conflict (legacy code) | Members may belong to any number of Teams. This legacy conflict code is no longer emitted by addMember. |
 | <a id="bck-groups-0005"></a>`BCK.GROUPS.0005` | 404 | business | ❌ | Organization member not found | The memberId is not an active member of this organization. List members to get valid ids. |
 | <a id="bck-groups-0006"></a>`BCK.GROUPS.0006` | 404 | business | ❌ | Member is not in this group | The member is not an active member of the specified group; nothing to remove. |
 | <a id="bck-groups-0007"></a>`BCK.GROUPS.0007` | 404 | business | ❌ | Payment method not found | The payment method id does not match an enrolled card you own. Enroll a card first, then share it with the group. |
@@ -467,6 +472,16 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 | <a id="bck-groups-0010"></a>`BCK.GROUPS.0010` | 404 | business | ❌ | Group payment method not found | This payment method is not shared with the specified group; nothing to remove. |
 | <a id="bck-groups-0011"></a>`BCK.GROUPS.0011` | 422 | validation | ❌ | Payment method is bound to a specific API key and cannot be shared with a group | This card is locked to one of your API keys, so group members could not charge it. Unbind the API key from the card before sharing it with the group. |
 | <a id="bck-groups-0012"></a>`BCK.GROUPS.0012` | 409 | business | ❌ | Card is not associated with this organization | Associate the card with this organization first (a personal card cannot be shared with an organization group). Only a card whose orgId matches this organization can fund its group budgets. |
+| <a id="bck-groups-0013"></a>`BCK.GROUPS.0013` | 400 | validation | ❌ | Team spend period must end after it starts | Supply ISO timestamps with from strictly before to. The end is exclusive. |
+| <a id="bck-groups-0014"></a>`BCK.GROUPS.0014` | 500 | internal | ✅ | Unable to read team spend | Retry the read. Inspect the original database error in the server logs if it persists. |
+| <a id="bck-groups-0015"></a>`BCK.GROUPS.0015` | 403 | business | ❌ | General Team cannot be renamed or deleted | Keep General as the default Team for every organization member. |
+| <a id="bck-groups-0016"></a>`BCK.GROUPS.0016` | 403 | business | ❌ | Members can't be removed from General. Remove them from the organization instead. | Deactivate the organization membership to revoke access while preserving the Team roster for reactivation. Remove the organization membership to remove its Team links permanently. |
+| <a id="bck-groups-0017"></a>`BCK.GROUPS.0017` | 500 | internal | ✅ | Unable to join member to General Team | Retry the join. Inspect the original database error in the server logs if General membership cannot be ensured. |
+| <a id="bck-groups-0018"></a>`BCK.GROUPS.0018` | 400 | validation | ❌ | Invalid team period timestamps | Supply parseable ISO8601 from and to timestamps at most 366 days apart. The end is exclusive. |
+| <a id="bck-groups-0019"></a>`BCK.GROUPS.0019` | 500 | internal | ✅ | Unable to read team purchases | Retry the purchase read. Inspect the original database error in the server logs if it persists. |
+| <a id="bck-groups-0020"></a>`BCK.GROUPS.0020` | 500 | internal | ✅ | Unable to read organization card sharing | Retry the card-sharing read. Inspect the original database error in the server logs if it persists. |
+| <a id="bck-groups-0021"></a>`BCK.GROUPS.0021` | 422 | validation | ❌ | Team usage selection exceeds the read limit | Narrow the from/to period before requesting this read again. No partial financial total was returned. |
+| <a id="bck-groups-0022"></a>`BCK.GROUPS.0022` | 422 | validation | ❌ | Matching card audit history exceeds the read limit | Select fewer purchases by narrowing from/to. If one purchase still exceeds the audit-history bound, contact support; retrying the same request cannot complete the read. |
 
 ## <span id="bck-guest"></span>`BCK.GUEST`
 
@@ -891,6 +906,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 | <a id="bck-router-0060"></a>`BCK.ROUTER.0060` | 403 | business | ❌ | This service is sold for Nevermined credits only | Nevermined resells this service and, for now, sells it only for Nevermined credits, so it cannot be paid from a delegation. Nothing was sent to the service, signed, reserved or charged. Pay it with credits through `POST /api/v1/router/subscription/route` or `ALL /api/v1/router/subscription/svc/<slug>/<path>` (quote it first with `POST /api/v1/router/subscription/quote`); through the Commerce MCP, call `pay_service` without naming a delegation. A commerce OAuth connection pays with credits only once its human reconnects it with Nevermined credits enabled. |
 | <a id="bck-router-0061"></a>`BCK.ROUTER.0061` | 500 | internal | ✅ | The call could not be signed for the partner service | A configuration or signing fault on our side, not a problem with your request. The payment named by `params.paymentId` was recorded as Failed and not delivered, and its credits are refunded (at once, or by the refund engine shortly after); nothing was sent to the service. Retry with a new request id once the operator has fixed it; do not loop unchanged. Quote correlationId and the paymentId when reporting the issue. |
 | <a id="bck-router-0062"></a>`BCK.ROUTER.0062` | 404 | business | ❌ | This service’s answers are not retained | This payment paid a partner API whose licence does not allow Nevermined to keep a copy of its answers, so no result of a call to it is ever stored, on any route. Its answer was returned only on the original call, which waits for the service rather than answering 202. Do not poll for it, and do not pay again to recover it unless you mean to make a new call. The payment record itself is kept: read it with `GET /api/v1/router/payments` and the original requestId. |
+| <a id="bck-router-0063"></a>`BCK.ROUTER.0063` | 500 | integration | ✅ | Required Router Personal coverage could not be read | Retry the Router ledger read. Its required coverage could not be verified, so no complete ledger or CSV was returned. |
 
 ## <span id="bck-stripe"></span>`BCK.STRIPE`
 
@@ -1139,6 +1155,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 | <a id="bck-txs-0014"></a>`BCK.TXS.0014` | 500 | internal | ❌ | Owner-scoped read refused: the owner set is empty | Not caller-fixable and not retryable. The server derived an empty owner set for a tenant-scoped read and refused it rather than returning unscoped results; the correlation id in this response identifies the request in the logs. |
 | <a id="bck-txs-0015"></a>`BCK.TXS.0015` | 500 | integration | ✅ | Error getting the last plan created by owner | Usually a transient DB-layer fault on the last-created-plan lookup; retrying once is safe. If it persists, the owner address reaching the query is malformed, which a retry will not fix — quote the correlation id in this response. |
 | <a id="bck-txs-0016"></a>`BCK.TXS.0016` | 500 | internal | ❌ | Transaction search refused: the query has no scoping predicate | Not caller-fixable and not retryable. The server built a transaction search with no owner, consumer, plan or transaction id to scope it, and refused it rather than reading across every tenant; the correlation id in this response identifies the request in the logs. |
+| <a id="bck-txs-0017"></a>`BCK.TXS.0017` | 400 | business | ❌ | Invalid transaction ownership scope | Use ownershipScope=personal or omit ownershipScope. |
 
 ## <span id="bck-user_profile"></span>`BCK.USER_PROFILE`
 
