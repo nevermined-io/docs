@@ -44,7 +44,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 - [`BCK.MPP`](#bck-mpp) — 7 codes
 - [`BCK.NOTIF`](#bck-notif) — 9 codes
 - [`BCK.OAUTH`](#bck-oauth) — 40 codes
-- [`BCK.OBSERVABILITY`](#bck-observability) — 5 codes
+- [`BCK.OBSERVABILITY`](#bck-observability) — 6 codes
 - [`BCK.ORDER`](#bck-order) — 8 codes
 - [`BCK.ORGANIZATIONS`](#bck-organizations) — 41 codes
 - [`BCK.ORG_INTEGRATION`](#bck-org_integration) — 4 codes
@@ -611,6 +611,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 | <a id="bck-observability-0003"></a>`BCK.OBSERVABILITY.0003` | 500 | integration | ❌ | Unauthorized access to Helicone API | Refresh `HELICONE_API_KEY` in the deployment env. The current key is missing, revoked, or scoped to a different workspace. |
 | <a id="bck-observability-0004"></a>`BCK.OBSERVABILITY.0004` | 429 | integration | — | Rate limit exceeded for Helicone API | Back off and retry. Helicone is rate-limiting our API key; consider increasing the plan limit or batching requests. |
 | <a id="bck-observability-0005"></a>`BCK.OBSERVABILITY.0005` | 502 | integration | — | Helicone API service unavailable | Inspect Helicone status page. The upstream Helicone API is unavailable; retry after a backoff. |
+| <a id="bck-observability-0006"></a>`BCK.OBSERVABILITY.0006` | 502 | integration | — | Analytics datastore query failed | Check the analytics datastore connectivity and credentials in the deployment env, then retry. Not a Helicone fault. Do not inspect the Helicone dashboard for this code. |
 
 ## <span id="bck-order"></span>`BCK.ORDER`
 
