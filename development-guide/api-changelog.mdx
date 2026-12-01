@@ -21,6 +21,8 @@ _Changes relative to `1.106`:_
 - **Organizations gain an implicit General Team. Older pins retain null for the legacy singular group when General is selected, and GET /organizations/:orgId/groups excludes General before counting and pagination. The additive /teams routes and teams membership array expose General.** (`response`)
   - `GET /api/v1/organizations/my-memberships`
   - `GET /api/v1/organizations/:orgId/groups`
+- **Enrolled cards: GET /api/v1/payment-methods/chargeable no longer returns `enabled` (always true since every deployment takes enrolled cards); the response is `{ cards }`. Clients pinned below 1.109 still read `enabled: true`.** (`response`)
+  - `GET /api/v1/payment-methods/chargeable`
 
 ## 1.106
 
