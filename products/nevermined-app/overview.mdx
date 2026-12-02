@@ -30,11 +30,11 @@ The [Nevermined App](https://nevermined.app) is a visual interface for managing 
 
 <Steps>
   <Step title="Sign In">
-    Go to [nevermined.app](https://nevermined.app) and log in using Web3Auth. You can use social logins (Google, GitHub) or connect a crypto wallet.
+    Go to [nevermined.app](https://nevermined.app) and sign in with email or Google. Use the **Sandbox** and **Live** buttons in the header to choose your environment.
   </Step>
 
   <Step title="Get Your API Key">
-    Navigate to **Settings > API Keys** and generate a new key. Store it securely - you'll need it for SDK integration.
+    Open [**Account → API keys**](https://nevermined.app/permissions/api-keys) and click **New API Key**. Store the key securely for SDK integration.
 
     ```bash
     export NVM_API_KEY="sandbox:your-api-key-here"
@@ -42,14 +42,14 @@ The [Nevermined App](https://nevermined.app) is a visual interface for managing 
   </Step>
 
   <Step title="Register an Agent">
-    Click **Agents > Register New Agent** and fill in:
+    Open [**Sell → Agents → Agents**](https://nevermined.app/agents) and click **Register Agent**. Choose the owner and fill in the agent details:
     - Agent name and description
     - API endpoints (the URLs your agent exposes)
     - Optional: Link to OpenAPI spec, MCP manifest, or A2A agent card
   </Step>
 
   <Step title="Create a Payment Plan">
-    Click **Create Plan** on your agent and configure:
+    Open [**Sell → Agents → Plans**](https://nevermined.app/pricing-plans), click **New plan**, and configure:
     - Plan name and description
     - Pricing (amount and currency)
     - Access type (credits or time-based)
@@ -57,31 +57,12 @@ The [Nevermined App](https://nevermined.app) is a visual interface for managing 
   </Step>
 </Steps>
 
-## Dashboard Overview
+## App Navigation
 
-### Agents Tab
-
-View and manage all your registered AI agents:
-
-- **Agent Details**: Name, description, endpoints, and linked plans
-- **Status**: Active, paused, or pending
-- **Analytics**: Total queries, revenue, and active subscribers
-
-### Plans Tab
-
-Manage payment plans for your agents:
-
-- **Plan Configuration**: Price, credits, duration
-- **Subscribers**: View who has purchased each plan
-- **Revenue**: Track earnings per plan
-
-### Settings
-
-Configure your account and API access:
-
-- **API Keys**: Generate and manage keys for SDK integration
-- **Payment Settings**: Configure payout addresses
-- **Notifications**: Set up alerts for new subscribers and payments
+- **Buy → Funds** includes [Cards](https://nevermined.app/cards), [Wallet](https://nevermined.app/wallet), and [Catalog Subscription](https://nevermined.app/subscription).
+- **Buy → Controls** includes [Delegations](https://nevermined.app/delegations), [Spending limits](https://nevermined.app/spending-limits), and [Connections](https://nevermined.app/connections).
+- **Sell → Agents** includes [Agents](https://nevermined.app/agents) and [Plans](https://nevermined.app/pricing-plans). Use **Sell → Traffic → Analytics** for reporting and **Sell → Payment Processors** to connect Stripe.
+- **Account** includes your profile, environment settings, and API keys. Use the account switcher at the top of the sidebar to choose a personal account or organization.
 
 ## When to Use the App vs SDK
 
@@ -102,7 +83,7 @@ Register agents without writing code:
 1. Enter your agent's metadata (name, description, tags)
 2. Add API endpoints (supports REST, OpenAPI, MCP, A2A)
 3. Configure access control settings
-4. Click "Register" - done!
+4. Submit the registration. The button reflects the environment and whether you chose to list in the Catalog.
 
 ### Visual Plan Builder
 
@@ -153,7 +134,6 @@ const { accessToken } = await payments.x402.getX402AccessToken(
 
 ## Security
 
-- **Web3Auth**: Secure authentication without managing private keys
 - **Non-Custodial**: You control your funds - payments go directly to your address
 - **API Key Scoping**: Create keys with limited permissions for different use cases
 

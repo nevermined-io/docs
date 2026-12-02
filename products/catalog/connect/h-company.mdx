@@ -63,7 +63,7 @@ The agent then emitted a sourced **HIGH-risk** brief: the active CPSC recall, th
     Free, at [nevermined.app](https://nevermined.app).
   </Step>
   <Step title="A Nevermined API key">
-    Create a **plain** API key in the app (**Settings → Global NVM API Keys**) for the environment you want, and send the whole string, prefix included (`sandbox:…` or `live:…`). Use a plain key rather than one from an OAuth consent flow: your backend needs a static bearer token and has no consent step to run. See [Get a Nevermined API key](/agents-guide/get-api-key).
+    Create a **plain** API key in the app (**Account → API keys**) for the environment you want, and send the whole string, prefix included (`sandbox:…` or `live:…`). Use a plain key rather than one from an OAuth consent flow: your backend needs a static bearer token and has no consent step to run. See [Get a Nevermined API key](/agents-guide/get-api-key).
   </Step>
   <Step title="A way to pay">
     The key spends from your [Nevermined credits](/products/catalog/router/subscription): the free credits a new account gets when it signs up with a verified email, top-up packs, or a Nevermined Subscription's monthly allowance. It can also spend from a capped, revocable **delegation** funded from your own wallet ([Using the Catalog from a harness](/products/catalog/from-a-harness) walks through it). Discovery is free and needs neither.
@@ -106,7 +106,7 @@ Browsing the Catalog is free; paying a service is what draws on your budget. See
 
 An agent runs with no human watching each call, so the account's limits do the work a person would. The key spends only what its Nevermined account funds, enforced on Nevermined's side, not inside H Company. With a plain key the Commerce MCP pays from your **credits** first whenever they can cover a call, and from a **delegation** otherwise, so know which one an agent is spending and what actually bounds it.
 
-- **A delegation is a hard, revocable cap.** Fund it once and its cap is the ceiling for every call paid from it. Revoke it any time, in one action, from [Payment methods](https://nevermined.app/payment-methods), and the next delegation-funded call fails. For a hard per-agent ceiling, have your backend send `funding: "delegation"` on every pay call, so the delegation cap is the only bound no matter what credits the account holds. (Running the agent on a separate account with no credits works too, but welcome credits and a subscription's allowance arrive on their own, so the explicit lever is simpler.)
+- **A delegation is a hard, revocable cap.** Fund it once and its cap is the ceiling for every call paid from it. Revoke it any time, in one action, from [Delegations](https://nevermined.app/delegations), and the next delegation-funded call fails. For a hard per-agent ceiling, have your backend send `funding: "delegation"` on every pay call, so the delegation cap is the only bound no matter what credits the account holds. (Running the agent on a separate account with no credits works too, but welcome credits and a subscription's allowance arrive on their own, so the explicit lever is simpler.)
 - **Credits have no cap beyond your balance.** There is no daily, per-service or per-key limit, and with [top-ups](/products/catalog/router/subscription#top-ups) on, a call that runs short charges your card for a 1,000,000-credit pack, up to a monthly limit you set. Revoking a delegation does not stop credit spend; the Nevermined-side stop for credits is rotating or deleting the key and turning top-ups off.
 - **Keep the stop within reach.** Treat the backend secret that stores the key as spending authority, and know the lever before you need it: the key and top-ups for credits, the delegation cap for delegated calls.
 
@@ -129,7 +129,7 @@ If the agent answers without paying, it answered from its own knowledge. Have it
 
 ## Disconnect or rotate the key
 
-- **Stop the credential (Nevermined side).** The key *is* the credential, so **rotate or delete the key** in the app (**Settings → Global NVM API Keys**); every call made with the old key then fails, your backend's included. That is the only Nevermined-side stop for credit spend, so also turn off [top-ups](/products/catalog/router/subscription#top-ups). To cap delegation-funded spend without revoking the key, revoke the delegation in [Payment methods](https://nevermined.app/payment-methods); discovery still works.
+- **Stop the credential (Nevermined side).** The key *is* the credential, so **rotate or delete the key** in the app (**Account → API keys**); every call made with the old key then fails, your backend's included. That is the only Nevermined-side stop for credit spend, so also turn off [top-ups](/products/catalog/router/subscription#top-ups). To cap delegation-funded spend without revoking the key, revoke the delegation in [Delegations](https://nevermined.app/delegations); discovery still works.
 - **Stop resolving calls (H Company side).** Remove the Catalog tools from the agent, or retire the agent, so it can no longer reach the Catalog, and remove the key from your backend.
 
 To spend again, use a fresh key; if you revoked the delegation, create a new one. See [Using the Catalog from a harness](/products/catalog/from-a-harness).

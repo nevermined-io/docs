@@ -69,7 +69,7 @@ The run above finished in about twenty-four seconds. Inside it the model took th
     Free, at [nevermined.app](https://nevermined.app).
   </Step>
   <Step title="A Nevermined API key">
-    Create a **plain** API key in the app — **Settings → Global NVM API Keys** — for the environment you want, and send the whole string, prefix included (`sandbox:…` or `live:…`). A key minted by an OAuth flow can't pay through the Router's delegation routes, so use a plain one. See [Get a Nevermined API key](/agents-guide/get-api-key).
+    Create a **plain** API key in the app — **Account → API keys** — for the environment you want, and send the whole string, prefix included (`sandbox:…` or `live:…`). A key minted by an OAuth flow can't pay through the Router's delegation routes, so use a plain one. See [Get a Nevermined API key](/agents-guide/get-api-key).
   </Step>
   <Step title="A way to pay">
     The key spends from your [Nevermined credits](/products/catalog/router/subscription) — the free credits a new account gets when it signs up with a verified email, top-up packs, or a Nevermined Subscription's monthly allowance — or from a spending **delegation** — a capped, revocable budget funded from your own wallet ([Using the Catalog from a harness](/products/catalog/from-a-harness) walks through it). Discovery is free and needs neither.
@@ -120,7 +120,7 @@ The key spends whatever its account funds — your [Subscription](/products/cata
 A scheduled workflow runs with no human watching each call, so the budget does the work a person would. Set a **delegation cap** to the most you want the workflow to spend — $2 for the research agent above — and fund it once; every paid call settles against that cap.
 
 - **The agent cannot raise it.** The cap is enforced on Nevermined's side, not in n8n, so a runaway workflow physically cannot spend past it. When the budget is reached, calls stop.
-- **You can revoke it any time**, in one action, from [Payment methods](https://nevermined.app/payment-methods) — the next call simply fails, and discovery still works.
+- **You can revoke it any time**, in one action, from [Delegations](https://nevermined.app/delegations) — the next call simply fails, and discovery still works.
 - **Keep the cap tight**, and set a per-run budget if you want each run isolated. Treat the n8n credential that holds the key as spending authority.
 
 ## Make your first paid call
@@ -142,7 +142,7 @@ If the agent answers without paying, it answered from its own knowledge — have
 
 ## Disconnect or rotate the key
 
-- **Stop the credential (Nevermined side).** The key *is* the credential, so to cut n8n off, **rotate or delete the key** in the app (**Settings → Global NVM API Keys**) — every call with the old key then fails. To cap spending without revoking the key, revoke the delegation it spends from in [Payment methods](https://nevermined.app/payment-methods); discovery still works.
+- **Stop the credential (Nevermined side).** The key *is* the credential, so to cut n8n off, **rotate or delete the key** in the app (**Account → API keys**) — every call with the old key then fails. To cap spending without revoking the key, revoke the delegation it spends from in [Delegations](https://nevermined.app/delegations); discovery still works.
 - **Remove the server (n8n side).** Delete or disable the **MCP Client Tool** node in your workflow (and remove the stored credential if you no longer need it).
 
 To spend again, paste a fresh key; if you revoked the delegation, create a new one — see [Using the Catalog from a harness](/products/catalog/from-a-harness).
