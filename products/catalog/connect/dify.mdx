@@ -34,7 +34,7 @@ Dify connects with a **plain Nevermined API key**, not the OAuth "approve a spen
     Free, at [nevermined.app](https://nevermined.app).
   </Step>
   <Step title="A Nevermined API key">
-    Create a **plain** API key in the app — **Settings → Global NVM API Keys** — for the environment you want, and send the whole string, prefix included (`sandbox:…` or `live:…`). A key minted by an OAuth flow can't pay through the Router's delegation routes, so use a plain one. See [Get a Nevermined API key](/agents-guide/get-api-key).
+    Create a **plain** API key in the app — **Account → API keys** — for the environment you want, and send the whole string, prefix included (`sandbox:…` or `live:…`). A key minted by an OAuth flow can't pay through the Router's delegation routes, so use a plain one. See [Get a Nevermined API key](/agents-guide/get-api-key).
   </Step>
   <Step title="A way to pay">
     The key spends from your [Nevermined credits](/products/catalog/router/subscription) — the free credits a new account gets when it signs up with a verified email, top-up packs, or a Nevermined Subscription's monthly allowance — or from a spending **delegation** — a capped, revocable budget funded from your own wallet ([Using the Catalog from a harness](/products/catalog/from-a-harness) walks through it). Discovery is free and needs neither.
@@ -83,7 +83,7 @@ If the app answers without paying, it answered from its own knowledge — have i
 
 ## Disconnect or rotate the key
 
-- **Stop the credential (Nevermined side).** The key *is* the credential, so to cut Dify off, **rotate or delete the key** in the app (**Settings → Global NVM API Keys**) — every call with the old key then fails. To cap spending without revoking the key, revoke the delegation it spends from in [Payment methods](https://nevermined.app/payment-methods); discovery still works.
+- **Stop the credential (Nevermined side).** The key *is* the credential, so to cut Dify off, **rotate or delete the key** in the app (**Account → API keys**) — every call with the old key then fails. To cap spending without revoking the key, revoke the delegation it spends from in [Delegations](https://nevermined.app/delegations); discovery still works.
 - **Remove the server (Dify side).** Once the plugin is installed, remove it from your Dify app's tools.
 
 To spend again, paste a fresh key; if you revoked the delegation, create a new one — see [Using the Catalog from a harness](/products/catalog/from-a-harness).

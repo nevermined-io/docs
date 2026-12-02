@@ -34,18 +34,15 @@ The fastest path for end-users and the natural fit when your users are already a
 
 <Steps>
   <Step title="Sign in to Nevermined">
-    Open [nevermined.app](https://nevermined.app) and sign in with email, Google, or GitHub. First-time users land on a short onboarding flow.
-  </Step>
-  <Step title="Open Settings > Payment Methods">
-    In the Nevermined App, navigate to **Settings > Payment Methods**. This is the dashboard for every card you have enrolled and every active delegation.
+    Open [nevermined.app](https://nevermined.app) and sign in with email or Google. First-time users land on a short onboarding flow.
   </Step>
   <Step title="Enroll a card">
-    Click **Add payment method** and fill in the card form. Where it is offered, Visa Agentic is an option on that form. Card data is captured in a PCI-compliant iframe and tokenized before submission — Nevermined never stores the raw card number. The plan you pay picks the provider — [check it with `resolveNetwork()` / `resolve_network()`](/products/payments/card-enrollment#choosing-a-provider).
+    Open [**Buy → Funds → Cards**](https://nevermined.app/cards), click **Add card**, and fill in the card form. Where it is offered, Visa Agentic is an option on that form. Card data is captured in a PCI-compliant iframe and tokenized before submission — Nevermined never stores the raw card number. The plan you pay picks the provider — [check it with `resolveNetwork()` / `resolve_network()`](/products/payments/card-enrollment#choosing-a-provider).
 
     See [Card Enrollment](/products/payments/card-enrollment) for the differences between the card paths (Visa requires a passkey or OTP).
   </Step>
   <Step title="Create a delegation">
-    On the enrolled card row, click **Delegate**. Set:
+    Open [**Buy → Controls → Delegations**](https://nevermined.app/delegations), click **Create delegation**, and select your enrolled card. Set the following limits.
 
     - **Spending limit** in dollars (minimum $0.50). The delegation is rejected once the agent has charged this amount in total.
     - **Duration** — 1 hour, 24 hours, 7 days, 30 days, or a custom value. The delegation expires automatically.
@@ -55,7 +52,7 @@ The fastest path for end-users and the natural fit when your users are already a
     See [Mandates](/products/payments/mandates) for the underlying lifecycle and revocation semantics.
   </Step>
   <Step title="Revoke at any time">
-    Both cards and delegations can be revoked from the same dashboard. Revocation takes effect on the next agent request — no waiting period.
+    Remove cards from **Cards** and revoke spending authorizations from **Delegations**. Revocation takes effect on the next agent request — no waiting period.
   </Step>
 </Steps>
 

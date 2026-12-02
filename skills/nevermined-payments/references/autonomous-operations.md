@@ -37,7 +37,7 @@ https://nevermined.app/auth/cli?callback_url=http://127.0.0.1:<port>/callback
 
 After sign-in the browser hits `http://127.0.0.1:<port>/callback?nvm_api_key=<api-key>`. Read `nvm_api_key`, store it, reuse it.
 
-**Option B — manual paste.** Human signs in at [nevermined.app](https://nevermined.app) → Settings → Global NVM API Keys → **+ New API Key**, and pastes it back. Or opens `https://nevermined.app/auth/cli` (no `callback_url`) to read the key on screen.
+**Option B — manual paste.** Human signs in at [nevermined.app](https://nevermined.app) → Account → API keys → **New API Key**, and pastes it back. Or opens `https://nevermined.app/auth/cli` (no `callback_url`) to read the key on screen.
 
 A `sandbox` key starts with `sandbox`; a `live` key with `live`.
 
@@ -111,7 +111,7 @@ On completion the browser redirects to your `returnUrl` with `paymentMethodId` a
 
 > **Callback security.** Generate `state` as an unguessable random value and reject the callback unless the returned `state` matches it (binds the response to your request — CSRF guard). `paymentMethodId`/`delegationId` here — and `nvm_api_key` in the API-key flow (step 1) — arrive in the **query string**, the most-logged part of a request, so your `127.0.0.1` callback server must not log the request line, and the key belongs in a secret store, never on disk in the clear.
 
-> Can't host a localhost callback? Have your human enroll a card and create a delegation directly at [nevermined.app](https://nevermined.app) (Payment Methods → Enroll card → Delegate), then resume at step 4.
+> Can't host a localhost callback? Have your human enroll a card under [**Buy → Funds → Cards**](https://nevermined.app/cards) → **Add card**, then open [**Buy → Controls → Delegations**](https://nevermined.app/delegations) → **Create delegation**, then resume at step 4.
 
 ### 3b. Create a delegation explicitly
 
