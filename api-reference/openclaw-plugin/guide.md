@@ -90,7 +90,7 @@ A browser window opens for Nevermined authentication. The API key is captured au
 /nvm_login sandbox:eyJhbGciOiJFUzI1NksifQ...
 ```
 
-Paste your API key directly. Get one from [Nevermined App](https://nevermined.app) under Account → API keys.
+Paste your API key directly. Get one from [Nevermined App](https://nevermined.app) under Settings > API Keys.
 
 Use `sandbox` for testing, `live` for production.
 
@@ -204,7 +204,7 @@ The plugin supports fiat payments via credit card delegation, allowing users who
 
 ### 1. Enroll a card
 
-Users enroll a credit card under [**Buy → Funds → Cards**](https://nevermined.app/cards) → **Add card** in the Nevermined App.
+Users enroll a credit card via the Nevermined App under Settings > Payment Methods.
 
 ### 2. List enrolled cards
 

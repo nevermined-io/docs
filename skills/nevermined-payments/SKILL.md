@@ -634,7 +634,7 @@ For plan registration, also: plan name and description, price (e.g. 10 USDC for 
 
 **SDK (recommended):** `registerAgentAndPlan` / `register_agent_and_plan` as shown in **A6**; full TypeScript and Python code in `references/payment-plans.md`.
 
-**No-code:** sign in at [nevermined.app](https://nevermined.app) → **My agents**, register the agent, create and link a plan, publish, and copy the `agentId` and `planId` into your `.env`.
+**No-code:** sign in at [nevermined.app](https://nevermined.app) → [**Sell → Agents → Agents**](https://nevermined.app/agents) → **Register Agent** to register the agent, then create and link a plan, publish, and copy the `agentId` and `planId` into your `.env`.
 
 ### Using the CLI
 

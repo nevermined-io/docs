@@ -151,7 +151,7 @@ Use this for plans that have been created with `pricingType: fiat`. For crypto-p
 
 ### List Payment Methods — `nevermined_listPaymentMethods`
 
-Retrieve the list of credit cards you have enrolled for fiat payments. Cards are enrolled under [**Buy → Funds → Cards**](https://nevermined.app/cards) → **Add card** in the Nevermined App. Each entry includes the card brand, last four digits, and expiration date.
+Retrieve the list of credit cards you have enrolled for fiat payments. Cards are enrolled through the [Nevermined App](https://nevermined.app) under Settings > Payment Methods. Each entry includes the card brand, last four digits, and expiration date.
 
 This is useful to verify which cards are available before making a fiat payment, or to find the `paymentMethodId` for a specific card when you have multiple cards enrolled.
 

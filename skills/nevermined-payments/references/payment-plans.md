@@ -118,7 +118,7 @@ if __name__ == '__main__':
 You can also register agents and create plans through the [Nevermined App](https://nevermined.app) UI:
 
 1. Go to [nevermined.app](https://nevermined.app) and sign in
-2. Click "My agents" to register a new agent
+2. Open [**Sell → Agents → Agents**](https://nevermined.app/agents) and click **Register Agent**
 3. Fill in metadata: name, description, tags
 4. Register API endpoints (HTTP URLs for APIs, logical MCP URLs for MCP servers)
 5. Create a payment plan: set pricing, credits, and duration
