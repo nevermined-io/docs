@@ -82,28 +82,29 @@ the Delegation's `amountSpentCents`.
 
 ## More refusals (none retryable; pre-charge: nothing signed, reserved or charged)
 
-- API 1.55+: 402 quotes add `quoteId`/`expiresAt` (60 s); send id with unchanged `/route`, binding request/Delegation/rail/exact total. `BCK.ROUTER.0029` bad id / `BCK.ROUTER.0032` expired → re-quote; `BCK.ROUTER.0033` mismatch → unchanged call or requote. Pre-charge.
-- `BCK.ROUTER.0031` — required slug unavailable (`/router/select`, MCP `route_by_intent` take exact slugs in `filters.require|prefer|exclude`): inspect `params.reason`, fix it/request, or remove `require` for fallback. Pre-charge.
+- API 1.55+: 402 quotes add `quoteId`/`expiresAt` (60 s); send id with unchanged `/route`, binding request/Delegation/rail/exact total. `BCK.ROUTER.0029` bad id / `BCK.ROUTER.0032` expired → re-quote; `BCK.ROUTER.0033` mismatch → unchanged call or requote.
+- `BCK.ROUTER.0031` — required slug unavailable (`/router/select`, MCP `route_by_intent` take exact slugs in `filters.require|prefer|exclude`): inspect `params.reason`, fix it/request, or remove `require` for fallback.
 - `BCK.ROUTER.0024` (413) — body over ~5 MB. Shrink it.
 - `BCK.ROUTER.0008` (403) — legacy API key; create a new one.
-- `BCK.ROUTER.0012` (400) — the seller's 402 names an EIP-712 domain its token doesn't sign under (seller bug). Pre-charge; report it, pay elsewhere.
-- `BCK.ROUTER.0013` (500) — we hold no EIP-712 domain for that token. Nothing charged; report it.
+- `BCK.ROUTER.0012` (400) — the seller's 402 names an EIP-712 domain its token doesn't sign under (seller bug); report it, pay elsewhere.
+- `BCK.ROUTER.0013` (500) — we hold no EIP-712 domain for that token; report it.
 - `BCK.ROUTER.0014` (409) — raw URL to a cataloged service (§3): use its `slug` on `/route` or `/svc/<slug>` (`commerce` grant: `/commerce/route`); re-quote a refused quote by slug, never pay it.
-- `BCK.ROUTER.0021` (400) — payment credential would overwrite a forwarded header (MPP: `Authorization`). Pre-charge. Name the service's credential header: `credentialHeader` (body) or `X-Router-Credential-Header` (`/proxy`·`/svc`).
-- `BCK.ROUTER.0026` (415) — streaming (`/proxy`·`/svc`) forwards only JSON or URL-encoded bodies, none on GET/HEAD. Pre-charge; resend accordingly.
+- `BCK.ROUTER.0021` (400) — payment credential would overwrite a forwarded header (MPP: `Authorization`). Name the service's credential header: `credentialHeader` (body) or `X-Router-Credential-Header` (`/proxy`·`/svc`).
+- `BCK.ROUTER.0026` (415) — streaming (`/proxy`·`/svc`) forwards only JSON or URL-encoded bodies, none on GET/HEAD; resend accordingly.
 - `BCK.ROUTER.0027` (413) — body over the endpoint's `maxRequestBytes` (service detail, MCP `get_service`); refused before contact (`params`: `bodyBytes`, `maxRequestBytes`). Shrink it or switch service.
 - `BCK.ROUTER.0034` (502) — paid request got no response; may have been paid. Look it up via `/router/payments?requestId=<encoded id>`, not `params.paymentId`; never retry with a fresh id.
-- `BCK.ROUTER.0035` (422) — no-payment challenge (wallet sign-in); the Router signs it only on a slug poll of an `auth: "siwx"` endpoint whose service your own wallet paid. Nothing charged; pay first, then poll.
-- `BCK.ROUTER.0036` (422) — endpoint known to outlast the 120 s paid-call limit; pre-charge. `params.source`: `declared` (permanent) or `observed` (lifts at `params.liftsAt`). Pick another endpoint.
-- `BCK.ROUTER.0040` (500) — internal: MPP session channel state refused an inconsistent read/write. Nothing moved. Report it.
+- `BCK.ROUTER.0035` (422) — no-payment challenge (wallet sign-in); the Router signs it only on a slug poll of an `auth: "siwx"` endpoint whose service your own wallet paid. Pay first, then poll.
+- `BCK.ROUTER.0036` (422) — endpoint known to outlast the 120 s paid-call limit. `params.source`: `declared` (permanent) or `observed` (lifts at `params.liftsAt`). Pick another endpoint.
+- `BCK.ROUTER.0040` (500) — internal: MPP session channel state refused an inconsistent read/write. Report it.
 - `BCK.ROUTER.0041` (400) — MPP challenge offers only a session, which `POST /router/payments` never pays (other routes may answer `0047`). Use `/route`, `/svc/<slug>`, `/proxy`, or any x402 offer via `protocol: "x402"`.
-- `BCK.ROUTER.0044` (422) — Router can't collect its fee on this MPP session; `params.cause`: `org-wallet` (pay from your own wallet) or `network` (pay another network's service). Pre-charge.
-- `BCK.ROUTER.0045` (409) — service lacks the rail (x402 or mpp) pinned by `requireProtocol` (`X-Router-Require-Protocol` on `/proxy`·`/svc`). Pre-charge. Use a service on that rail or deliberately change the pin.
-- `BCK.ROUTER.0046` (400) — opt-in `validateRequestBody` (JSON routes, MCP `pay_service`) or `X-Router-Validate-Request-Body: true` (`/proxy`·`/svc`): body provably fails the endpoint's schema (`params.endpointPath`). Pre-charge. Fix it (catalog `requestSchema`/`requestExample`, MCP `get_service`) or opt out.
-- `BCK.ROUTER.0047` (409) — `allowSessionPayments: false` refuses an MPP session (refundable deposit leaves at the first call). Pre-charge. Use a per-call service, or have the human drop a `requireProtocol: "mpp"` pin or allow sessions on a new delegation (OAuth app: reconnect).
+- `BCK.ROUTER.0044` (422) — Router can't collect its fee on this MPP session; `params.cause`: `org-wallet` (pay from your own wallet) or `network` (pay another network's service).
+- `BCK.ROUTER.0045` (409) — service lacks the rail (x402 or mpp) pinned by `requireProtocol` (`X-Router-Require-Protocol` on `/proxy`·`/svc`). Use a service on that rail or deliberately change the pin.
+- `BCK.ROUTER.0046` (400) — opt-in `validateRequestBody` (JSON routes, MCP `pay_service`) or `X-Router-Validate-Request-Body: true` (`/proxy`·`/svc`): body provably fails the endpoint's schema (`params.endpointPath`). Fix it (`requestSchema`, MCP `get_service`) or opt out.
+- `BCK.ROUTER.0047` (409) — `allowSessionPayments: false` refuses an MPP session (refundable deposit leaves at the first call). Use a per-call service, or have the human drop a `requireProtocol: "mpp"` pin or allow sessions on a new delegation (OAuth app: reconnect).
 - `BCK.ROUTER.0049` / `BCK.ROUTER.0053` (422) — select: no payable match clears the relevance floor (`0049`) / close matches, none known to return your `wantedMedia` (`0053`); pre-charge, even on autoPay. Search, or pin `filters.require` (no floor, no media check); `0049`: rephrase or broaden `intent`; `0053`: name only media you need.
-- `BCK.ROUTER.0054` (422) / `BCK.ROUTER.0055` (402) / `BCK.ROUTER.0059` (400) / `BCK.ROUTER.0060` (403) — `requestId` reused for another request, nothing paid (check `/router/payments?requestId=`) / `/run`: no payer (send `delegationId`) / `/run` with `Accept: text/event-stream`: nothing sent; use `/svc/<slug>` (credits: `/subscription/svc/<slug>`) / partner API: credits only; nothing sent.
-- `BCK.ROUTER.0056` / `BCK.ROUTER.0058` (422) — usage-based (x402 `upto`): only your own upgraded (EIP-7702) wallet pays it (`0056`), on a network collecting its fee (`0058`, our config: report it); quotes too. Pre-charge. Org wallet: use an existing own-wallet delegation; else a fixed-price service.
+- `BCK.ROUTER.0054` (422) / `BCK.ROUTER.0055` (402) / `BCK.ROUTER.0059` (400) / `BCK.ROUTER.0060` (403) — `requestId` reused for another request, nothing paid (check `/router/payments?requestId=`) / `/run`: no payer (send `delegationId`) / `/run` with `Accept: text/event-stream`: use `/svc/<slug>` (credits: `/subscription/svc/<slug>`) / partner API: credits only.
+- `BCK.ROUTER.0064`/`BCK.ROUTER.0065` (403) / `BCK.ROUTER.0066` (500) — partner API: card delegation (use a crypto one or credits) / payee outside a routed call (use its slug) / our payee config (report; use credits).
+- `BCK.ROUTER.0056` / `BCK.ROUTER.0058` (422) — usage-based (x402 `upto`): only your own upgraded (EIP-7702) wallet pays it (`0056`), on a network collecting its fee (`0058`, our config: report it); quotes too. Org wallet: use an existing own-wallet delegation; else a fixed-price service.
 
 ## Retryable refusals (backoff, same `requestId`)
 
