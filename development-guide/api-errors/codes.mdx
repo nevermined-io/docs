@@ -36,7 +36,6 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 - [`BCK.ENTITLEMENTS`](#bck-entitlements) — 5 codes
 - [`BCK.FEATURE_ACCESS`](#bck-feature_access) — 3 codes
 - [`BCK.GROUPS`](#bck-groups) — 22 codes
-- [`BCK.GUEST`](#bck-guest) — 2 codes
 - [`BCK.INVITATIONS`](#bck-invitations) — 9 codes
 - [`BCK.LEGAL_DOCS`](#bck-legal_docs) — 8 codes
 - [`BCK.METRIC`](#bck-metric) — 5 codes
@@ -487,13 +486,6 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 | <a id="bck-groups-0020"></a>`BCK.GROUPS.0020` | 500 | internal | ✅ | Unable to read organization card sharing | Retry the card-sharing read. Inspect the original database error in the server logs if it persists. |
 | <a id="bck-groups-0021"></a>`BCK.GROUPS.0021` | 422 | validation | ❌ | Team usage selection exceeds the read limit | Narrow the from/to period before requesting this read again. No partial financial total was returned. |
 | <a id="bck-groups-0022"></a>`BCK.GROUPS.0022` | 422 | validation | ❌ | Matching card audit history exceeds the read limit | Select fewer purchases by narrowing from/to. If one purchase still exceeds the audit-history bound, contact support; retrying the same request cannot complete the read. |
-
-## <span id="bck-guest"></span>`BCK.GUEST`
-
-| Code | HTTP | Category | Retryable | Message | Hint |
-|---|---|---|---|---|---|
-| <a id="bck-guest-0001"></a>`BCK.GUEST.0001` | 400 | validation | ❌ | Invalid guest account request | Check the request body — guest provisioning requires either fingerprint or externalId. |
-| <a id="bck-guest-0002"></a>`BCK.GUEST.0002` | 500 | business | — | Failed to provision guest account | Inspect the underlying error in logs. Guest provisioning failed mid-way — usually a DB-layer or Privy issue. |
 
 ## <span id="bck-invitations"></span>`BCK.INVITATIONS`
 
