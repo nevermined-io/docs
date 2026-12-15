@@ -42,16 +42,20 @@ A service that is listed or still pending counts against the limit. A removed or
     The agent must belong to the owner you list under. To list as an individual, register it in your **Personal** workspace. To list from an organization, register it **with that organization's workspace active** — see [Register a plan and agent](/agents-guide/register-plan-and-agent) and [Workspaces & Members](/solutions/organizations/workspaces-and-members). An agent can't be listed under a different owner than the one that registered it. It must expose a callable endpoint that prices each request **on the wire** (x402 or MPP): that's what the Router pays and what the health probe checks.
   </Step>
   <Step title="Send it to the Catalog">
-    In the [Nevermined app](https://nevermined.app), switched to **Live**: from **`/agents/register`**, pick the **Owner** (Personal account or an organization), turn on **Also list in the Catalog**, and enter the **Service endpoint**. An organization agent that already exists can also be published from its **Catalog** tab at **`/organization/agents`**. Choose a category and add presentation details (title, description, logo, tags, features).
+    In the [Nevermined app](https://nevermined.app), switched to **Live**: from **`/agents/register`**, pick the **Owner** (Personal account or an organization), turn on **Also list in the Catalog**, and enter the **Service endpoint**. An agent that already exists can also be published from its **Catalog** tab: open it from **`/agents`** for a Personal agent, or from **`/organization/agents`** for an organization's. Choose a category and add presentation details (title, description, logo, tags, features).
 
     You supply only presentation and the endpoint. The payment **protocol** and **price** are detected from your endpoint and ownership is taken from the agent, so a listing can't misrepresent what it charges or who runs it.
 
+    An individual listing can't be edited: to change it, remove it, which frees your slot, and publish it again.
+
     <Tip>
     Prefer the API? Publish with `POST /api/v1/catalog/personal/listings` as an individual, or `POST /api/v1/catalog/listings` from an organization, with the same body (`agentDid`, `category`, `targetUrl` and the presentation fields). `GET /api/v1/catalog/listing-eligibility` tells you which owners can still list and why one can't.
+
+    For an individual listing, register the agent with an API key from your Personal workspace. An agent registered with an organization's key belongs to that organization, and the personal route answers `BCK.CATALOG.0004`.
     </Tip>
   </Step>
   <Step title="Nevermined validates and publishes">
-    A monitor probes the endpoint. Once it responds healthy, the listing goes **Live** automatically — there's no manual approval step. If it never responds healthy within 24h it stays unlisted (**Action needed**). Track the state on the same page; the full health lifecycle (Validating / Live / Action needed / Degraded / Removed) is in [AI Services](/products/catalog/ai-services).
+    A monitor probes the endpoint. Once it responds healthy, the listing goes **Live** automatically — there's no manual approval step. If it never responds healthy within 24h it stays unlisted (**Action needed**). Track the state in the agent's **Catalog** tab; the full health lifecycle (Validating / Live / Action needed / Degraded / Removed) is in [AI Services](/products/catalog/ai-services).
   </Step>
 </Steps>
 
