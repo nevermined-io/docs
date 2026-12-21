@@ -66,7 +66,7 @@ The monitor calls the exact URL you enter, without paying, and expects an HTTP *
 - **MPP:** a valid MPP challenge.
 - **A gateway origin:** instead of a challenge on the URL itself, an origin whose OpenAPI (`/openapi.json`) or x402 (`/.well-known/x402.json`) document lists paths that answer with one.
 
-These URLs never validate:
+These URLs normally do not validate:
 
 - **An MCP URL such as `/mcp`.** It reports the 402 inside an HTTP 200, so no challenge is visible. Publish the service's paid HTTP endpoint instead.
 - **A URL that answers 401, 400 or 200 without a challenge.** Only a 402 with a challenge counts.
@@ -81,7 +81,7 @@ Check it yourself before you publish: `curl -i https://your-service.example/api`
 | **Enter a valid HTTPS service endpoint.** under the field | The URL is not a public `https://` URL. | Use your service's public HTTPS address. |
 | **The service endpoint must be a public http(s) URL…** after you publish | The address is private, loopback or link-local. | Serve it from a public hostname. |
 | **Listing limit reached** | You already have the most services your owner can list (one for an individual). | Remove a listing to free its slot, or move to a larger [organization tier](/solutions/organizations/plans-and-billing). |
-| **Validating your endpoint** for more than a few minutes | The monitor did not get a valid challenge. The card says why and what to change. | Fix what the card names. A retryable problem is checked again by itself. If you fixed your service at the same URL and the card says the problem is not temporary, remove the listing, then use **Re-submit for validation**. |
+| **Validating your endpoint** for more than a few minutes | The monitor did not get a valid challenge. The card says why and what to change. | Fix what the card names. Fixing your service does not start a new check by itself: remove the listing, then use **Re-submit for validation**. |
 | **Couldn't validate — not listed** | 24 hours passed without a healthy response. | Fix the endpoint, then use **Re-submit for validation**. If the URL itself was wrong, an organization changes the endpoint in the listing's settings and an individual removes the listing and registers a new agent with the right endpoint. |
 
 The [guide](https://tutorials.nevermined.app/t/publish-a-service-to-the-catalog) shows each of these with screenshots.
