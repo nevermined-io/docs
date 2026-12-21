@@ -1,6 +1,6 @@
 ---
 title: "Publish to the Catalog"
-description: "List your AI service in the Nevermined Catalog yourself, as an individual or from an organization. Listing is gated on an automated health probe, with no manual approval."
+description: "List your AI service in the Nevermined Catalog, as an individual or from an organization. Listing is gated on a health probe, with no manual approval."
 icon: "upload"
 ---
 
@@ -41,7 +41,7 @@ A service that is listed or still pending counts against the limit. A removed or
 
     You supply only presentation and the endpoint. The payment **protocol** and **price** are detected from your endpoint and ownership is taken from the agent, so a listing can't misrepresent what it charges or who runs it.
 
-    An individual listing's endpoint can't be edited. To change the URL, remove the listing, which frees your slot, then register a new agent with the right endpoint. A removed listing can't be published again for the same agent, but **Re-submit for validation** in Overview checks the same URL again, which helps when the URL was right and the service has since been fixed.
+    An individual listing's endpoint can't be edited. To change the URL, remove the listing, which frees your slot, then register a new agent with the right endpoint. A removed listing can be re-submitted for the same agent, but only with the same URL: **Re-submit for validation** in Overview checks that URL again, which helps when it was right and the service has since been fixed.
 
     <Tip>
     Prefer the API? Publish with `POST /api/v1/catalog/personal/listings` as an individual, or `POST /api/v1/catalog/listings` from an organization, with the same body (`agentDid`, `category`, `targetUrl` and the presentation fields). `GET /api/v1/catalog/listing-eligibility` tells you which owners can still list and why one can't.
@@ -62,7 +62,7 @@ Listing as an individual has **no subscription and no seller fee**. A buyer pays
 
 The monitor calls the exact URL you enter, without paying, and expects an HTTP **402** with a valid payment challenge:
 
-- **x402:** the challenge as a JSON body with `x402Version` (`1` or `2`) and an `accepts` list, or base64-encoded in a `payment-required` header (x402 v2). Each entry names a `scheme`, a `network`, a `payTo` wallet, an integer amount and an `asset`, on a network and in a token the Router can fund (USDC on **Base** on Live). For the `exact` scheme the entry also needs `extra.name` and `extra.version`, which must match the token's signing domain exactly, as strings: `USD Coin` and `2` for USDC on Base.
+- **x402:** the challenge as a JSON body with `x402Version` (`1` or `2`) and an `accepts` list, or base64-encoded in a `payment-required` header (x402 v2). Each entry names a `scheme`, a `network`, a `payTo` wallet, an integer amount and an `asset` (the token's contract address, not its symbol), on a network and in a token the Router can fund (USDC on **Base** on Live). For the `exact` scheme the entry also needs `extra.name` and `extra.version`, which must match the token's signing domain exactly, as strings: `USD Coin` and `2` for USDC on Base.
 - **MPP:** a valid MPP challenge in a `www-authenticate: Payment …` header.
 - **A gateway origin:** instead of a challenge on the URL itself, an origin whose OpenAPI (`/openapi.json`) or x402 (`/.well-known/x402.json`) document lists paths that answer with one.
 
