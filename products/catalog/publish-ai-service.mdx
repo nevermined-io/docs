@@ -41,7 +41,7 @@ A service that is listed or still pending counts against the limit. A removed or
 
     You supply only presentation and the endpoint. The payment **protocol** and **price** are detected from your endpoint and ownership is taken from the agent, so a listing can't misrepresent what it charges or who runs it.
 
-    An individual listing can't be edited: to change it, remove it, which frees your slot, and publish it again.
+    An individual listing's endpoint can't be edited, and a removed listing can't be published again for the same agent. To change the URL, remove the listing, which frees your slot, then register a new agent with the right endpoint.
 
     <Tip>
     Prefer the API? Publish with `POST /api/v1/catalog/personal/listings` as an individual, or `POST /api/v1/catalog/listings` from an organization, with the same body (`agentDid`, `category`, `targetUrl` and the presentation fields). `GET /api/v1/catalog/listing-eligibility` tells you which owners can still list and why one can't.
@@ -62,7 +62,7 @@ Listing as an individual has **no subscription and no seller fee**. A buyer pays
 
 The monitor calls the exact URL you enter, without paying, and expects an HTTP **402** with a valid payment challenge:
 
-- **x402:** a JSON body with `x402Version` (`1` or `2`) and an `accepts` list. Each entry names a `scheme`, a `network`, a `payTo` wallet and an integer amount, on a network the Router can fund (**Base** on Live).
+- **x402:** a JSON body with `x402Version` (`1` or `2`) and an `accepts` list. Each entry names a `scheme`, a `network`, a `payTo` wallet, an integer amount and an `asset`, on a network and in a token the Router can fund (USDC on **Base** on Live).
 - **MPP:** a valid MPP challenge.
 
 These URLs never validate:
@@ -80,8 +80,8 @@ Check it yourself before you publish: `curl -i https://your-service.example/api`
 | **Enter a valid HTTPS service endpoint.** under the field | The URL is not a public `https://` URL. | Use your service's public HTTPS address. |
 | **The service endpoint must be a public http(s) URL…** after you publish | The address is private, loopback or link-local. | Serve it from a public hostname. |
 | **Listing limit reached** | You already have the most services your owner can list (one for an individual). | Remove a listing to free its slot, or move to a larger [organization tier](/solutions/organizations/plans-and-billing). |
-| **Validating your endpoint** for more than a few minutes | The monitor did not get a valid challenge. The card says why and what to change. | Fix what the card names. A retryable problem is checked again by itself. |
-| **Couldn't validate — not listed** | 24 hours passed without a healthy response. | Fix the endpoint, then use **Re-submit for validation**. If the URL itself was wrong, an organization changes the endpoint in the listing's settings and an individual removes the listing and publishes it again. |
+| **Validating your endpoint** for more than a few minutes | The monitor did not get a valid challenge. The card says why and what to change. | Fix what the card names. A retryable problem is checked again by itself. If you fixed your service at the same URL and the card says the problem is not temporary, remove the listing, then use **Re-submit for validation**. |
+| **Couldn't validate — not listed** | 24 hours passed without a healthy response. | Fix the endpoint, then use **Re-submit for validation**. If the URL itself was wrong, an organization changes the endpoint in the listing's settings and an individual removes the listing and registers a new agent with the right endpoint. |
 
 The [guide](https://tutorials.nevermined.app/t/publish-a-service-to-the-catalog) shows each of these with screenshots.
 
