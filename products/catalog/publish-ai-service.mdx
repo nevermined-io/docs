@@ -1,10 +1,14 @@
 ---
 title: "Publish to the Catalog"
-description: "Two ways to list your AI service in the Nevermined Catalog — self-serve as an individual or from an organization, or email review. Listing is gated on a health probe."
+description: "List your AI service in the Nevermined Catalog yourself, as an individual or from an organization. Listing is gated on an automated health probe, with no manual approval."
 icon: "upload"
 ---
 
-The Catalog is where you list a service **you** own so other buyers' agents discover and pay for it on the wire. There are two ways to get listed: a self-serve flow you drive from the app, and an email review for cases that don't fit it.
+The Catalog is where you list a service **you** own so other buyers' agents discover and pay for it on the wire. You publish it yourself from the Nevermined app: there is no application and no manual approval.
+
+<Card title="Step-by-step guide with screenshots" icon="images" href="https://tutorials.nevermined.app/t/publish-a-service-to-the-catalog">
+  Follow the walkthrough from a first check of your endpoint to a live listing, with every error you can meet and how to fix it.
+</Card>
 
 <Note>
 When you publish it yourself, **listing is gated on an automated health probe** — Nevermined never lists a self-served service on your word alone. A monitor calls your endpoint and only lists it once it responds healthy, and it keeps checking **every** listing afterwards, so the Catalog stays a directory of services that currently work. See the health lifecycle in [AI Services](/products/catalog/ai-services).
@@ -14,18 +18,9 @@ When you publish it yourself, **listing is gated on an automated health probe** 
 Publishing is a **Live**-environment flow. The Catalog has no sandbox deployment. Register and publish on **Live**. For an organization, a subscription applies to one environment only — a Starter bought on sandbox can't publish.
 </Warning>
 
-<CardGroup cols={2}>
-  <Card title="Option A — Self-serve" icon="rocket">
-    **Recommended.** List as an **individual** (one service, no plan, no company) or from a **paid organization** (Starter, Premium or Enterprise). Create the agent and send it to the Catalog. Published automatically once it's healthy.
-  </Card>
-  <Card title="Option B — Email review" icon="envelope">
-    Email [info@nevermined.io](mailto:info@nevermined.io). The team reviews submissions periodically — slower than self-serve, and **not guaranteed**.
-  </Card>
-</CardGroup>
+## Publish a service
 
-## Option A — Self-serve (recommended)
-
-The fastest path, entirely in your hands. A listing belongs to either **you as an individual** or to an **organization**:
+A listing belongs to either **you as an individual** or to an **organization**:
 
 | Listed as | You need | Services you can list |
 |---|---|---|
@@ -63,15 +58,39 @@ A service that is listed or still pending counts against the limit. A removed or
 
 Listing as an individual has **no subscription and no seller fee**. A buyer pays your quoted price in full, and it goes to the wallet your endpoint names in its `402`. Nevermined adds its [routing fee](/products/catalog/router/how-it-works#the-routing-fee) on top of that price, charged to the buyer. Nevermined takes no cut of your price when you list from an organization either; the paid tier above is the only cost.
 
-## Option B — Email review
+## What your endpoint must answer
 
-If self-serve doesn't fit — your case needs a human look — email [info@nevermined.io](mailto:info@nevermined.io) with your service and its endpoint.
+The monitor calls the exact URL you enter, without paying, and expects an HTTP **402** with a valid payment challenge:
 
-The team reviews submissions **from time to time** and publishes some, but this path is **not guaranteed** and is slower than self-serve. Once a service is listed, the same monitor keeps checking it and unlists it if it stops responding.
+- **x402:** a JSON body with `x402Version` (`1` or `2`) and an `accepts` list. Each entry names a `scheme`, a `network`, a `payTo` wallet and an integer amount, on a network the Router can fund (**Base** on Live).
+- **MPP:** a valid MPP challenge.
+
+These URLs never validate:
+
+- **An MCP URL such as `/mcp`.** It reports the 402 inside an HTTP 200, so no challenge is visible. Publish the service's paid HTTP endpoint instead.
+- **A URL that answers 401, 400 or 200 without a challenge.** Only a 402 with a challenge counts.
+- **A private or loopback address**, such as `localhost` or `127.0.0.1`, or a plain `http://` URL typed into the register form. The form only accepts a public `https://` URL.
+
+Check it yourself before you publish: `curl -i https://your-service.example/api` (add `-X POST` if the endpoint only serves POST) should print `HTTP/2 402` and that JSON body.
+
+## If your listing does not go Live
+
+| What you see | What it means | What to do |
+|---|---|---|
+| **Enter a valid HTTPS service endpoint.** under the field | The URL is not a public `https://` URL. | Use your service's public HTTPS address. |
+| **The service endpoint must be a public http(s) URL…** after you publish | The address is private, loopback or link-local. | Serve it from a public hostname. |
+| **Listing limit reached** | You already have the most services your owner can list (one for an individual). | Remove a listing to free its slot, or move to a larger [organization tier](/solutions/organizations/plans-and-billing). |
+| **Validating your endpoint** for more than a few minutes | The monitor did not get a valid challenge. The card says why and what to change. | Fix what the card names. A retryable problem is checked again by itself. |
+| **Couldn't validate — not listed** | 24 hours passed without a healthy response. | Fix the endpoint, then use **Re-submit for validation**. If the URL itself was wrong, an organization changes the endpoint in the listing's settings and an individual removes the listing and publishes it again. |
+
+The [guide](https://tutorials.nevermined.app/t/publish-a-service-to-the-catalog) shows each of these with screenshots.
 
 ## Related
 
 <CardGroup cols={2}>
+  <Card title="Publish your service: step by step" icon="images" href="https://tutorials.nevermined.app/t/publish-a-service-to-the-catalog">
+    The screenshot walkthrough, with troubleshooting for every error.
+  </Card>
   <Card title="AI Services" icon="grid-2" href="/products/catalog/ai-services">
     What's in the Catalog, what gets listed, and the full health-status lifecycle.
   </Card>
