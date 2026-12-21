@@ -64,6 +64,7 @@ The monitor calls the exact URL you enter, without paying, and expects an HTTP *
 
 - **x402:** a JSON body with `x402Version` (`1` or `2`) and an `accepts` list. Each entry names a `scheme`, a `network`, a `payTo` wallet, an integer amount and an `asset`, on a network and in a token the Router can fund (USDC on **Base** on Live).
 - **MPP:** a valid MPP challenge.
+- **A gateway origin:** instead of a challenge on the URL itself, an origin whose OpenAPI (`/openapi.json`) or x402 (`/.well-known/x402.json`) document lists paths that answer with one.
 
 These URLs never validate:
 
