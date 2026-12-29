@@ -78,7 +78,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 - [`BCK.WIDGET`](#bck-widget) — 5 codes
 - [`BCK.WIDGET_KEYS`](#bck-widget_keys) — 2 codes
 - [`BCK.WIDGET_SESSION`](#bck-widget_session) — 14 codes
-- [`BCK.X402`](#bck-x402) — 59 codes
+- [`BCK.X402`](#bck-x402) — 62 codes
 
 ## <span id="bck-account_provisioning"></span>`BCK.ACCOUNT_PROVISIONING`
 
@@ -1359,4 +1359,7 @@ Every error response from the Nevermined API carries a stable `code` (e.g. `BCK.
 | <a id="bck-x402-0063"></a>`BCK.X402.0063` | 400 | business | ❌ | This plan is priced in crypto and cannot be purchased by card | This plan is priced in crypto, so the card rail does not sell it: no card payment will complete this purchase. If you already hold enough credits on this plan to cover the call, they are still spent (a balance below one call is refused with this same code). A crypto-priced plan is sold only through the crypto scheme the catalog advertises for it, never by card. For the seller/integrator: this plan should not be offered on a card checkout — list it on its crypto scheme, or price the plan in fiat if card purchase is intended. |
 | <a id="bck-x402-0064"></a>`BCK.X402.0064` | 400 | business | ❌ | Invalid settle line items | Use unique (kind, callerReference) pairs on a credits plan and omit maxAmount and marginPercent. |
 | <a id="bck-x402-0065"></a>`BCK.X402.0065` | 400 | business | ❌ | Line total does not satisfy the plan redemption rule | The sum must satisfy the per-request minimum and maximum, or equal the fixed redemption amount. |
+| <a id="bck-x402-0066"></a>`BCK.X402.0066` | 409 | business | ✅ | A settle with this idempotency key is still in progress | Another settle with the same idempotency key (the `Idempotency-Key` header, or `agentRequestId` when there is no header) has started and has not finished, so this one charged nothing. Retry in a few seconds with the SAME key to get its result. Do not switch to a new key: that is a new charge. |
+| <a id="bck-x402-0067"></a>`BCK.X402.0067` | 409 | business | ❌ | The idempotency key was already used for a different settle | This idempotency key (the `Idempotency-Key` header, or `agentRequestId` when there is no header) already settled a different credit amount on this plan. Nothing was charged now. Repeat a settle with the same amount to get its result, and use a new key for each new operation. |
+| <a id="bck-x402-0068"></a>`BCK.X402.0068` | 400 | business | ❌ | Invalid Idempotency-Key header | Send one `Idempotency-Key` header holding 1 to 256 characters: a bare token without commas, or a quoted string. |
 
