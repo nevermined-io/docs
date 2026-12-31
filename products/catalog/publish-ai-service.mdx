@@ -41,12 +41,14 @@ A service that is listed or still pending counts against the limit. A removed or
 
     You supply only presentation and the endpoint. The payment **protocol** and **price** are detected from your endpoint and ownership is taken from the agent, so a listing can't misrepresent what it charges or who runs it.
 
-    An individual listing's endpoint can't be edited. To change the URL, remove the listing, which frees your slot, then register a new agent with the right endpoint. A removed listing can be re-submitted for the same agent, but only with the same URL: **Re-submit for validation** in Overview checks that URL again, which helps when it was right and the service has since been fixed.
+    In the app, an individual listing can't be edited once it is published: not its endpoint, and not its title, description, category, logo, tags or features. To change any of them, remove the listing, which frees your slot, then register a new agent and publish that one. A removed listing can be re-submitted for the same agent, but only as it was: **Re-submit for validation** in Overview checks the same URL again, which helps when it was right and the service has since been fixed.
 
     <Tip>
     Prefer the API? Publish with `POST /api/v1/catalog/personal/listings` as an individual, or `POST /api/v1/catalog/listings` from an organization, with the same body (`agentDid`, `category`, `targetUrl` and the presentation fields). `GET /api/v1/catalog/listing-eligibility` tells you which owners can still list and why one can't.
 
     For an individual listing, register the agent with an API key from your Personal workspace. An agent registered with an organization's key belongs to that organization, and the personal route answers `BCK.CATALOG.0004`.
+
+    An organization edits a listing with `PATCH /api/v1/catalog/listings/{id}`, which takes the same fields except `agentDid`. A new `targetUrl` returns the listing to Validating.
     </Tip>
   </Step>
   <Step title="Nevermined validates and publishes">
@@ -64,27 +66,79 @@ The monitor calls the exact URL you enter, without paying, and expects an HTTP *
 
 - **x402:** the challenge as a JSON body with `x402Version` (`1` or `2`) and an `accepts` list, or base64-encoded in a `payment-required` header (x402 v2). Each entry names a `scheme`, a `network`, a `payTo` wallet, an integer amount and an `asset` (the token's contract address, not its symbol), on a network and in a token the Router can fund (USDC on **Base** on Live). For the `exact` scheme the entry also needs `extra.name` and `extra.version`, which must match the token's signing domain exactly, as strings: `USD Coin` and `2` for USDC on Base.
 - **MPP:** a valid MPP challenge in a `www-authenticate: Payment …` header.
-- **A gateway origin:** instead of a challenge on the URL itself, an origin whose OpenAPI (`/openapi.json`) or x402 (`/.well-known/x402.json`) document lists paths that answer with one.
+- **A gateway origin:** instead of a challenge on the URL itself, an origin whose OpenAPI or x402 document lists paths that answer with one. See [Gateway origins](#gateway-origins) for the documents it reads and their limits.
+
+The monitor sends a `GET` with no body first. If that gets an answer below 500 without a challenge, such as a `405`, it sends a `POST` with no body. So a POST-only route must answer a `POST` with no body with the 402: check payment before you validate the body, because a 400 or 422 there normally fails the check. Later checks of a listed POST route can send an empty JSON object, `{}`, as the body, so answer that with the 402 too.
 
 These URLs normally do not validate:
 
 - **An MCP URL such as `/mcp`.** It reports the 402 inside an HTTP 200, so no challenge is visible. Publish the service's paid HTTP endpoint instead.
 - **A URL that answers 401, 400 or 200 without a challenge.** Only a 402 with a challenge counts.
-- **A private or loopback address**, such as `localhost` or `127.0.0.1`, or a plain `http://` URL typed into the register form. The form only accepts a public `https://` URL.
+- **A private or loopback address**, such as `localhost` or `127.0.0.1`, or a plain `http://` URL typed into the register form. The form accepts only an `https://` URL, and publishing refuses a private or loopback one.
+- **A URL with a query string** (`?…`) or a path template such as `{id}` or `:id`. The form accepts it, but publishing refuses it. Enter a URL that answers the 402 without them.
 
-Check it yourself before you publish: `curl -i https://your-service.example/api` (add `-X POST` if the endpoint only serves POST) should print `HTTP/2 402` and a challenge in one of those forms.
+Check it yourself before you publish: `curl -i https://your-service.example/api` should print `HTTP/2 402` and a challenge in one of those forms. For a POST-only route, run `curl -i -X POST https://your-service.example/api` with no body, as the monitor does.
+
+### Gateway origins
+
+When you enter a bare origin such as `https://your-service.example`, the monitor reads these documents from it, calls the operations they list, and stores the ones that answer with a 402 as the listing's endpoints. If any of them answers with a server error or a 408, 425 or 429, or times out, nothing is stored and the check ends inconclusive. Serve each document with a `200` at its path: a redirect isn't followed.
+
+- **`/openapi.json`:** an OpenAPI 3 document in JSON. Every `GET` operation is called. A `POST` operation is called only when it lists a `402` response. Templated paths such as `/items/{id}` are skipped. Mark a free operation with `"x-payment": { "protocol": "none" }` to leave it out.
+- **`/.well-known/x402.json` and `/.well-known/x402`:** an x402 manifest in this shape:
+
+  ```json
+  {
+    "x402Version": 1,
+    "resources": [
+      {
+        "resource": "https://your-service.example/api/search",
+        "method": "POST",
+        "accepts": [{
+          "scheme": "exact",
+          "network": "base",
+          "maxAmountRequired": "10000",
+          "resource": "https://your-service.example/api/search",
+          "payTo": "0xYourWalletAddress",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "extra": { "name": "USD Coin", "version": "2" }
+        }]
+      }
+    ]
+  }
+  ```
+
+  Name the version key `x402Version`, with `1` or `2` as a number. Write each entry in `resources` as an object: the full URL in `resource`, `method` when it isn't `GET`, and an `accepts` list with the same entries your 402 returns. A `POST` entry without `accepts` is skipped unless another declaration marks it paid, such as a `402` for the same route in the OpenAPI document. A plain-string entry is never called with `POST`. A `services` list, or a `url` key in place of `resource`, isn't read.
+
+Each operation is called with its method and no body. If a `POST` answers 400 or 422, the monitor tries once more with the operation's request example. That needs an `example`, or a first `examples` value, under `application/json` in the operation's `requestBody`, holding a JSON object of up to 16 KB, and an operation with no required header parameter.
+
+Discovery fills no endpoints when your documents go over any of these limits:
+
+| Limit | Maximum |
+|---|---|
+| Size of each document | Under 1 MiB (1,048,576 bytes) |
+| Operations to call, across all documents | 125. The same method and path in two documents count once. Free operations and templated paths don't count. |
+| Entries in an OpenAPI `paths` object | 500 |
+| `servers` on your origin in an OpenAPI document | 20 |
+| `GET` operations, and `POST` operations declared paid or free, in an OpenAPI document, counted once for each of its `servers` | 500 |
+| Entries in an x402 manifest | 500 |
+| Time for each request | 6 seconds |
+| Time for the whole check | 90 seconds |
+
+The size limit applies to anything served with a `200` at these paths, such as an app's fallback page. Over a size or count limit, the card shows **Discovery metadata exceeds its bounded limits; no endpoints were filled.**, unless the origin URL itself answers with a 402 or can't be reached. Out of time, the check reports **Endpoint discovery exceeded its unpaid request budget. Validation can be retried.**
 
 ## If your listing does not go Live
 
 | What you see | What it means | What to do |
 |---|---|---|
-| **Enter a valid HTTPS service endpoint.** under the field | The URL is not a public `https://` URL. | Use your service's public HTTPS address. |
+| **Enter a valid HTTPS service endpoint.** under the field | The URL is not an `https://` URL. | Use your service's public HTTPS address. |
 | **The service endpoint must be a public http(s) URL…** after you publish | The address is private, loopback or link-local. | Serve it from a public hostname. |
+| **The service endpoint must be a canonical http(s) origin or path-bearing endpoint…** after you publish | The URL has a query string (`?…`) or a path template such as `{id}`. | Publish the URL without them. It must answer the 402 on its own. |
 | **Listing limit reached** | You already have the most services your owner can list (one for an individual). | Remove a listing to free its slot, or move to a larger [organization tier](/solutions/organizations/plans-and-billing). |
 | **Your endpoint did not pass our check** | The monitor did not get a valid challenge, or could not reach the endpoint. The card says why and what to change. | Fix what the card names. A failed verdict stands until you restart the check: remove the listing, then use **Re-submit for validation**. |
+| **The endpoint answered, but with no valid x402 or MPP payment challenge…** on the card, for a route that only serves `POST` | The monitor's `POST` carries no body, and the route refused it, for example with a 400 or 422, before it checked payment. | Check payment first, so that `curl -i -X POST` on the URL, with no body, prints the 402. Then remove the listing and use **Re-submit for validation**. |
+| **No documented candidate returned a supported payment challenge.** on the card | A gateway origin's documents list paths, but none answered with a 402 the Router can fund. A POST route listed as a plain string, or without `method`, is called with `GET`. | Run the curl check on each listed path with its method, and check each document against [Gateway origins](#gateway-origins). Then remove the listing and use **Re-submit for validation**. |
+| **Discovery metadata exceeds its bounded limits; no endpoints were filled.** on the card | A document on your gateway origin is over a [discovery limit](#gateway-origins), such as 1 MiB in size or 125 operations to call. | Make the document smaller, or mark free operations with `"x-payment": { "protocol": "none" }`, then remove the listing and use **Re-submit for validation**. Or list one paid route's URL instead of the origin: an organization changes the endpoint in the listing's settings, and an individual removes the listing and registers a new agent. |
 | **Couldn't validate — not listed** | 24 hours passed without a healthy response. | Fix the endpoint, then use **Re-submit for validation**. If the URL itself was wrong, an organization changes the endpoint in the listing's settings and an individual removes the listing and registers a new agent with the right endpoint. |
-
-A gateway origin whose documented paths return no fundable 402 shows **No documented candidate returned a supported payment challenge.** Run the curl check on each path your OpenAPI or x402 document lists, fix them, then remove the listing and re-submit.
 
 The [guide](https://tutorials.nevermined.app/t/publish-a-service-to-the-catalog) shows the common ones with screenshots.
 
